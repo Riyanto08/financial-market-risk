@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run all ingestion scripts and append the output to a daily log file.
+# Run all ingestion scripts, then load Silver, and append the output to a daily log file.
 set -uo pipefail
 
 PROJECT_DIR="$HOME/projects/financial-market-risk"
@@ -27,6 +27,15 @@ run_source() {
     run_source coingecko
     run_source fred
     run_source frankfurter
+
+    echo "--- silver ---"
+    if "$PYTHON" src/silver/load_silver.py; then
+        echo "[DONE] silver"
+    else
+        echo "[FAILED] silver"
+        status=1
+    fi
+
     echo "=== Ingestion finished: $(date '+%F %T') (status=$status) ==="
 } >> "$LOG_FILE" 2>&1
 
