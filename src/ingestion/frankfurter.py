@@ -1,10 +1,9 @@
-
-import json
 import time
 from datetime import date, timedelta
 from pathlib import Path
 
 import requests
+from utils import save_raw_snapshot
 
 BASE_URL = "https://api.frankfurter.dev/v2/rates"
 BASE_CURRENCY = "USD"
@@ -29,24 +28,13 @@ def fetch_rates(quote):
 
 
 
-def save_raw_snapshot(quote, data):
-    out_dir = RAW_DIR / f"{BASE_CURRENCY}_{quote}"
-    out_dir.mkdir(parents=True, exist_ok=True)
-
-    out_path = out_dir / f"{date.today().isoformat()}.json"
-    with open(out_path, "w") as f:
-        json.dump(data, f)
-
-    return out_path
-
-
 def main():
     for i, quote in enumerate(QUOTES):
         if i > 0:
             time.sleep(1)
 
         data = fetch_rates(quote)
-        path = save_raw_snapshot(quote, data)
+        path = save_raw_snapshot(RAW_DIR, f"{BASE_CURRENCY}_{quote}", data)
         print(f"[OK] {BASE_CURRENCY}/{quote}: {len(data)} hari -> {path}")
 
 

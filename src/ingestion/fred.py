@@ -1,4 +1,3 @@
-import json
 import os
 import time
 from datetime import date, timedelta
@@ -6,6 +5,7 @@ from pathlib import Path
 
 import requests
 from dotenv import load_dotenv
+from utils import save_raw_snapshot
 
 load_dotenv()
 
@@ -40,24 +40,13 @@ def fetch_series(series_id):
 
 
 
-def save_raw_snapshot(series_id, data):
-    out_dir = RAW_DIR / series_id
-    out_dir.mkdir(parents=True, exist_ok=True)
-
-    out_path = out_dir / f"{date.today().isoformat()}.json"
-    with open(out_path, "w") as f:
-        json.dump(data, f)
-
-    return out_path
-
-
 def main():
     for i, series_id in enumerate(SERIES):
         if i > 0:
             time.sleep(1)
 
         data = fetch_series(series_id)
-        path = save_raw_snapshot(series_id, data)
+        path = save_raw_snapshot(RAW_DIR,series_id, data)
         print(f"[OK] {series_id}: {len(data['observations'])} observasi -> {path}")
 
 

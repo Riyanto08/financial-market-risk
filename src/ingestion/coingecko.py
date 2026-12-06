@@ -1,12 +1,10 @@
-import json
 import os
 import time
-from datetime import date
 from pathlib import Path
 
 import requests
 from dotenv import load_dotenv
-
+from utils import save_raw_snapshot
 
 load_dotenv()
 
@@ -31,27 +29,16 @@ def fetch_market_chart(coin_id):
 
 
 
-def save_raw_snapshot(coin_id, data):
-    out_dir = RAW_DIR / coin_id
-    out_dir.mkdir(parents=True, exist_ok=True)
-
-    out_path = out_dir / f"{date.today().isoformat()}.json"
-    with open(out_path, "w") as f:
-        json.dump(data, f)
-
-    return out_path
-
-
-
 def main():
     for i, coin_id in enumerate(COINS):
         if i > 0:
             time.sleep(2)
 
         data = fetch_market_chart(coin_id)
-        path = save_raw_snapshot(coin_id, data)
+        path = save_raw_snapshot(RAW_DIR, coin_id, data)
         print(f"[OK] {coin_id}: {len(data['prices'])} titik -> {path}")
 
 
 if __name__ == "__main__":
     main()
+
